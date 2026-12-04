@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {settings,check} from './cloud-health.mjs';
+const config={PAGES_URL:'https://example.github.io/planner/',SUPABASE_URL:'https://example.supabase.co',SUPABASE_PUBLISHABLE_KEY:'test-public-key'};
+let calls=[];
+assert.match(await check(config,async(url,options)=>{calls.push({url,options});return calls.length===1?new Response('<meta name="application-name" content="nashe-planner">'):Response.json([{id:1}]);}),/отвечают/);
+assert.equal(calls.length,2);assert.ok(!calls.some(c=>c.url.includes('entries')));
+assert.equal(calls[1].options.headers.apikey,'test-public-key');
+assert.throws(()=>settings({...config,SUPABASE_URL:'https://example.supabase.co.evil.example'}));
+assert.throws(()=>settings({...config,PAGES_URL:'https://example.github.io@evil.example'}));
+await assert.rejects(check(config,async()=>new Response('down',{status:503})),/503/);
+await assert.rejects(check(config,async()=>new Response('another website')),/другая/);
+let count=0;await assert.rejects(check(config,async()=>++count===1?new Response('nashe-planner'):Response.json([])),/не готова/);
+console.log('PASS: page/database health, wrong configuration, outage, unexpected page and missing probe; no family data requested.');

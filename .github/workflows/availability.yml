@@ -1,0 +1,25 @@
+name: Planner availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3,11,19 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: planner-availability
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check page and query public database probe
+        env:
+          PAGES_URL: ${{ vars.PAGES_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/cloud-health.mjs
