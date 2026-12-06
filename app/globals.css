@@ -49,3 +49,6 @@
 [data-theme=dark] .login-card{background:#24232f;border-color:#3a3548}
 [data-theme=dark] .login-illustration{background:#3b304a;color:#c8b3e8}
 .boot-note{position:fixed;right:18px;bottom:18px;z-index:45;padding:9px 13px;border-radius:10px;background:#eeeafa;color:#7664b7;font-size:12px;box-shadow:0 3px 20px #0001}[data-ready=true] .boot-note{display:none}@media(max-width:700px){.boot-note{bottom:calc(82px + env(safe-area-inset-bottom))}}[data-theme=dark] .boot-note{background:#393044;color:#d4c2ed}
+
+.wish-art{position:relative;overflow:hidden}.wish-art .wish-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wish-art>span,.wish-art>button{z-index:1}.wish-photo-picker{margin-bottom:20px}.wish-photo-picker label{display:grid;gap:8px;font-size:14px}.wish-photo-picker input{max-width:100%;min-height:44px}.wish-photo-picker>img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:12px 0}.wish-photo-picker [role=alert]{color:#b77067}
+
