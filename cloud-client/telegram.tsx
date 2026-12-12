@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {supabase} from './api';
+import {supabase,profile} from './api';
 type WebApp={initData:string;ready:()=>void;expand:()=>void;requestWriteAccess?:(cb:(ok:boolean)=>void)=>void;onEvent:(name:string,cb:()=>void)=>void;safeAreaInset?:{top:number;bottom:number};contentSafeAreaInset?:{top:number;bottom:number}};
 export const telegram=(window as Window & {Telegram?:{WebApp:WebApp}}).Telegram?.WebApp;
 export function initializeTelegram(){
@@ -10,9 +10,9 @@ export function initializeTelegram(){
 }
 export function TelegramSettings(){
  const [enabled,setEnabled]=useState(false),[busy,setBusy]=useState(true),[message,setMessage]=useState('');
- async function call(action:string){const {data,error}=await supabase.functions.invoke('telegram',{body:{action,initData:telegram?.initData}});if(error)throw Error('Не удалось подключиться к уведомлениям. Попробуйте позже.');return data;}
+ async function call(action:string){const {data,error}=await supabase.functions.invoke('telegram',{body:{action,initData:telegram?.initData,profileId:profile?.profileId}});if(error)throw Error('Не удалось подключиться к уведомлениям. Попробуйте позже.');return data;}
  useEffect(()=>{let active=true;call('status').then(data=>{if(active)setEnabled(data.enabled)}).catch(()=>{if(active)setMessage('Уведомления пока не настроены.')}).finally(()=>{if(active)setBusy(false)});return()=>{active=false}},[]);
- return <details className="telegram-settings"><summary>Уведомления в Telegram</summary><p>В 9:00 по Москве: события сегодня и завтра, дни рождения и запасы, которые пора пополнить.</p><button disabled={busy} onClick={async()=>{setBusy(true);setMessage('');try{
+ return <details className="telegram-settings"><summary>Уведомления в Telegram</summary><p>Изменения вишлистов — всем подключённым после сохранения. События и дни рождения — за день до даты в 10:00, запасы — в 9:00 по Москве, если пора пополнить.</p><button disabled={busy} onClick={async()=>{setBusy(true);setMessage('');try{
  if(enabled){await call('disconnect');setEnabled(false);setMessage('Уведомления отключены.');return;}
  if(!telegram?.initData)throw Error('Откройте планер через нашего Telegram-бота.');
  const allowed=await new Promise<boolean>(resolve=>telegram.requestWriteAccess?telegram.requestWriteAccess(resolve):resolve(false));
