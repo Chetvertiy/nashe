@@ -9,10 +9,12 @@ import {initializeTelegram,telegram,TelegramSettings} from './telegram';
 initializeTelegram();
 configurePlannerApi(api);
 function App(){
+ const [blocked,setBlocked]=useState(false);
  const [user,setUser]=useState<Profile|null>(null),[checking,setChecking]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [name,setName]=useState(()=>localStorage.getItem('nashe.lastName')||''),[password,setPassword]=useState('');
- useEffect(()=>{restoreProfile().then(setUser).catch(()=>setError('Не удалось проверить вход. Попробуйте войти снова.')).finally(()=>setChecking(false));const login=()=>setUser(null);window.addEventListener('nashe-login',login);return()=>window.removeEventListener('nashe-login',login)},[]);
+ useEffect(()=>{const boot=async()=>{if(telegram?.initData){const {error}=await supabase.functions.invoke('telegram',{body:{action:'access',initData:telegram.initData}});if(error){setBlocked(true);return;}}setUser(await restoreProfile());};boot().catch(()=>setError('Не удалось проверить вход. Попробуйте войти снова.')).finally(()=>setChecking(false));const login=()=>setUser(null);window.addEventListener('nashe-login',login);return()=>window.removeEventListener('nashe-login',login)},[]);
  if(checking)return <main className="cloud-access"><p role="status">Проверяем вход…</p></main>;
+ if(blocked)return <main className="cloud-access"><section className="access-card"><h1>Семейный планер</h1><p>Не удалось подтвердить доступ этого Telegram-аккаунта. Планер доступен только приглашённым участникам семьи.</p><p>Если вы уже приглашены, закройте и снова откройте мини-приложение.</p><button onClick={()=>window.location.reload()}>Проверить ещё раз</button></section></main>;
  if(user)return <><Planner key={user.profileId} userName={user.displayName} wishDefault={user.wishRole}/>{telegram?.initData&&<TelegramSettings/>}</>;
  return <main className="cloud-access"><section className="access-card"><div className="access-brand">♥ наше.</div><h1>Ваш маленький общий мир</h1><p>Запасы, планы и желания — вместе, где бы вы ни были.</p><form onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');try{
   const {error}=await supabase.auth.signInWithPassword({email:familyEmail,password});if(error)throw Error('Пароль не подошёл или нет связи с базой. Проверьте и попробуйте ещё раз.');
